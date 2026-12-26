@@ -15,8 +15,8 @@ Welcome to example.
 ## Use
 
 ```sh
-git clone https://github.com/archpc/login-banner-public.git
-cd login-banner-public
+git clone https://github.com/archpc/login-banner.git
+cd login-banner
 ./install.sh
 ```
 
