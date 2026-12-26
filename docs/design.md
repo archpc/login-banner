@@ -55,6 +55,10 @@ the remark to the tip when one count divided the other.
 
 **Disk shows size and free space.** APFS volumes and ZFS datasets share free
 space, so one volume's "used" figure misleads. "Used" here is size minus free.
+At 90% used the line adds "running low".
+
+**No links or live checks.** Text that never changes stops being read, and
+anything that touches the network would cost the speed gained.
 
 **No cache or daemon.** Nothing is slow enough to need one.
 
@@ -72,7 +76,7 @@ each. Load and power state move these numbers more than most edits do.
 
 ## Limits
 
-- URLs are never broken, so they run past narrow terminals.
+- A word wider than the column, such as a long path, is never broken.
 - Under 30 columns the label column leaves little room for text.
 - FreeBSD `sh` does not report whether it is a login shell, so a first
   non-login shell also shows the banner.

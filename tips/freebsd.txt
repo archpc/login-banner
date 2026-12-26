@@ -10,3 +10,41 @@ man hier reviews the FreeBSD filesystem layout.
 pkg audit -F checks installed packages for known vulnerabilities.
 top -m io -o total lists processes by I/O activity.
 swapinfo -h reports swap usage.
+uname -K and uname -U print the kernel and userland version numbers.
+sysctl -d kern.boottime describes a sysctl instead of printing its value.
+sysctl -n hw.ncpu reports the number of logical CPUs.
+sysctl dev.cpu.0.temperature reads a core temperature when a sensor driver is loaded.
+sysctl dev.cpu.0.freq reports the current CPU frequency where supported.
+pkg info -l pkg lists the files a package installed.
+pkg which /usr/local/sbin/pkg names the package that owns a file.
+pkg prime-list lists packages you asked for, without their dependencies.
+pkg version -vL= lists packages whose version differs from the latest known.
+procstat -f $$ lists the files a process has open.
+procstat -v $$ shows a process's virtual memory mappings.
+fstat -p $$ shows what a process has open, with mount points.
+sockstat -46l limits the listening socket list to IPv4 and IPv6.
+netstat -rn shows the routing table without resolving names.
+ifconfig -l lists network interface names.
+kldstat lists loaded kernel modules.
+devinfo shows the device tree.
+pciconf -lv lists PCI devices with vendor and device names.
+vmstat -i counts interrupts by source.
+gpart show prints disk partition layouts.
+geom disk list reports disk size, model and sector details.
+gstat shows live I/O load for each disk provider.
+iostat -x reports extended disk statistics.
+zpool iostat -v breaks pool I/O down by device.
+zpool list shows pool size, fragmentation and health.
+zfs list -t snapshot lists ZFS snapshots.
+zfs get compressratio / reports how well the root dataset compresses.
+bectl list shows ZFS boot environments, a way back from a bad upgrade.
+top -S -H includes system processes and shows threads.
+service -r shows the order in which rc.d scripts run.
+sysrc -a lists rc.conf settings that differ from the defaults.
+mount -p prints mounted filesystems in fstab format.
+last reboot lists recent boots.
+limits shows the resource limits of the current login class.
+jls lists running jails.
+acpiconf -i 0 reports battery health on laptops.
+whereis sh locates a command's binary, manual page and source.
+apropos zfs searches manual page descriptions.

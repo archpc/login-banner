@@ -56,14 +56,12 @@ IFS=$default_ifs
 set +f
 
 kernel=${sys_name:+$sys_name $os_rel ($arch)}
-os='' cpu='' mem_bytes='' docs='' security=''
+os='' cpu='' mem_bytes=''
 case $sys_name in
     Darwin)
         os="macOS $product_version ($product_build)"
         cpu=$cpu_brand
         mem_bytes=$memsize
-        docs=https://support.apple.com/guide/mac-help
-        security=https://support.apple.com/guide/security
         ;;
     FreeBSD)
         # Worth a line only when patching has moved userland past the kernel.
@@ -72,8 +70,6 @@ case $sys_name in
         # hw.model is the CPU name on x86; elsewhere it may name the board.
         [ "$arch" != amd64 ] || cpu=$hw_model
         mem_bytes=$realmem
-        docs=https://docs.freebsd.org/en/books/handbook/
-        security=https://www.freebsd.org/security/advisories/
         ;;
 esac
 
@@ -172,7 +168,9 @@ case ${2:-x}:${4:-x} in
         percent=$(((($2 - $4) * 100 + $2 / 2) / $2))
         format_kib "$4"; free=$size
         format_kib "$2"
-        disk="$free free of $size ($percent% used)"
+        warning=''
+        [ "$percent" -lt 90 ] || warning=', running low'
+        disk="$free free of $size ($percent% used$warning)"
         ;;
 esac
 
@@ -191,7 +189,7 @@ esac
 value_width=$((columns > 20 ? columns - 11 : 9))
 
 # field LABEL VALUE: print VALUE wrapped at spaces beside LABEL, or nothing if
-# VALUE is empty. A word wider than the column, such as a URL, stays unbroken.
+# VALUE is empty. A word wider than the column, such as a path, stays unbroken.
 field() {
     [ -n "$2" ] || return 0
     label=$1 line=''
@@ -237,10 +235,5 @@ field 'Memory:' "$memory"
 field 'Disk:' "$disk"
 field 'Uptime:' "$uptime"
 echo
-if [ -n "$docs" ]; then
-    field 'Docs:' "$docs"
-    field 'Security:' "$security"
-    echo
-fi
 field 'Tip:' "$tip"
 field 'Remark:' "$remark"

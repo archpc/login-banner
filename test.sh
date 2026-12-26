@@ -32,7 +32,7 @@ STUB
 cat > "$work/stub/df" <<'STUB'
 #!/bin/sh
 echo "Filesystem 1024-blocks Used Available Capacity Mounted"
-echo "/dev/disk3s1s1 971298980 13517876 300481904 5% /"
+echo "/dev/disk3s1s1 971298980 13517876 ${DF_AVAIL:-300481904} 5% /"
 STUB
 cat > "$work/stub/freebsd-version" <<'STUB'
 #!/bin/sh
@@ -87,9 +87,6 @@ Memory:    16 GiB
 Disk:      286.6 GiB free of 926.3 GiB (69% used)
 Uptime:    1 day, 1 minute
 
-Docs:      https://support.apple.com/guide/mac-help
-Security:  https://support.apple.com/guide/security
-
 Tip:       A short tip.
 Remark:    A remark, after a blank line." "$(banner darwin)"
 
@@ -105,9 +102,6 @@ Disk:      286.6 GiB free of 926.3 GiB
            (69% used)
 Uptime:    1 day, 1 minute
 
-Docs:      https://docs.freebsd.org/en/books/handbook/
-Security:  https://www.freebsd.org/security/advisories/
-
 Tip:       See
            https://docs.freebsd.org/en/books/handbook/
            for more about this.
@@ -115,6 +109,10 @@ Remark:    A remark, after a blank line." "$(banner freebsd 40)"
 
 contains "patched userland is shown" "$(USERLAND=15.2-RELEASE-p1; banner freebsd)" \
     "OS:        FreeBSD 15.2-RELEASE-p1 userland"
+
+lacks "no disk warning at 89% used" "$(export DF_AVAIL=106842888; banner darwin)" 'running low'
+contains "disk warning at 90% used" "$(export DF_AVAIL=97129898; banner darwin)" \
+    '(90% used, running low)'
 
 for width in 1 20 21 33 60 200; do
     out=$(banner darwin "$width")
