@@ -15,10 +15,11 @@ case $- in
         then
             export LOGIN_BANNER_SHOWN=1
             # dash starts faster than macOS /bin/sh; FreeBSD has only sh.
+            # Passing on the width this shell already knows saves running stty.
             if [ -x /bin/dash ]; then
-                /bin/dash "$HOME/.local/share/login-banner/login-banner" || :
+                COLUMNS=${COLUMNS:-} /bin/dash "$HOME/.local/share/login-banner/login-banner" || :
             else
-                /bin/sh "$HOME/.local/share/login-banner/login-banner" || :
+                COLUMNS=${COLUMNS:-} /bin/sh "$HOME/.local/share/login-banner/login-banner" || :
             fi
         fi
         ;;

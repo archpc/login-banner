@@ -27,62 +27,24 @@ nl='
 '
 default_ifs=$IFS
 
-# --- system facts ------------------------------------------------------------
+# --- queries -----------------------------------------------------------------
 
 # One sysctl call serves both platforms: names a kernel does not know are
 # skipped, and parsing by name needs no per-OS command line.
-sys_name='' os_rel='' host_name='' arch='' cpu_brand='' hw_model=''
-memsize='' realmem='' boot_line='' product_version='' product_build=''
-sysctl_out=$(sysctl kern.ostype kern.osrelease kern.hostname hw.machine \
+#
+# sysctl feeds a pipe while df runs in the next stage, so the two overlap. awk
+# passes sysctl's lines through and adds the df line, the clock, and a tip and
+# remark picked at random from the built-in and personal files together,
+# counting a repeated line once. Tips also come from the fortune file, whose
+# entries are separated by "%" lines: those with indented command examples or
+# over 240 characters are skipped, and signatures are dropped. In POSIX awk, a
+# second srand() returns the previous seed, which the first one set to the
+# epoch time.
+report=$(sysctl kern.ostype kern.osrelease kern.hostname hw.machine \
     machdep.cpu.brand_string hw.model hw.memsize hw.realmem kern.boottime \
-    kern.osproductversion kern.osversion 2>/dev/null)
-set -f
-IFS=$nl
-for line in $sysctl_out; do
-    value=${line#*: }
-    case $line in
-        kern.ostype:*) sys_name=$value ;;
-        kern.osrelease:*) os_rel=$value ;;
-        kern.hostname:*) host_name=${value%%.*} ;;
-        hw.machine:*) arch=$value ;;
-        machdep.cpu.brand_string:*) cpu_brand=$value ;;
-        hw.model:*) hw_model=$value ;;
-        hw.memsize:*) memsize=$value ;;
-        hw.realmem:*) realmem=$value ;;
-        kern.boottime:*) boot_line=$value ;;
-        kern.osproductversion:*) product_version=$value ;;
-        kern.osversion:*) product_build=$value ;;
-    esac
-done
-IFS=$default_ifs
-set +f
-
-kernel=${sys_name:+$sys_name $os_rel ($arch)}
-os='' cpu='' mem_bytes=''
-case $sys_name in
-    Darwin)
-        os="macOS $product_version ($product_build)"
-        cpu=$cpu_brand
-        mem_bytes=$memsize
-        ;;
-    FreeBSD)
-        # Worth a line only when patching has moved userland past the kernel.
-        userland=$(freebsd-version -u 2>/dev/null)
-        [ "$userland" = "$os_rel" ] || os=${userland:+FreeBSD $userland userland}
-        # hw.model is the CPU name on x86; elsewhere it may name the board.
-        [ "$arch" != amd64 ] || cpu=$hw_model
-        mem_bytes=$realmem
-        ;;
-esac
-
-# --- clock and text ----------------------------------------------------------
-
-# One awk reads the clock and picks a tip and a remark at random, from the
-# built-in and personal files together, counting a repeated line once. Tips also
-# come from the fortune file, whose entries are separated by "%" lines: those
-# with indented command examples or over 240 characters are skipped, and signatures are dropped. In POSIX awk, a second srand() returns the
-# previous seed, which the first one set to the epoch time.
-picked=$(OS=$sys_name DIR=$home CONFIG=$config FORTUNES=$fortunes awk -v pid="$$" '
+    kern.osproductversion kern.osversion 2>/dev/null | {
+    DF=$(df -k / 2>/dev/null) DIR=$home CONFIG=$config FORTUNES=$fortunes \
+        awk -v pid="$$" '
     function add(line) {
         if (line != "" && !(line in seen)) {
             seen[line] = 1
@@ -125,22 +87,70 @@ picked=$(OS=$sys_name DIR=$home CONFIG=$config FORTUNES=$fortunes awk -v pid="$$
         sub(/[ \t]$/, "", chosen)
         return chosen
     }
+    { print }
+    $1 == "kern.ostype:" { os = tolower($2) }
     BEGIN {
         srand(); now = srand()
         srand(now + pid)
+    }
+    END {
         dir = ENVIRON["DIR"]
         config = ENVIRON["CONFIG"]
-        print now
-        print "T" pick(dir "/tips/" tolower(ENVIRON["OS"]) ".txt", config "/tips.txt", ENVIRON["FORTUNES"])
-        print "R" pick(dir "/remarks.txt", config "/remarks.txt")
-    }' 2>/dev/null)
+        split(ENVIRON["DF"], df, "\n")
+        print "df: " df[2]
+        print "now: " now
+        print "tip: " pick(dir "/tips/" os ".txt", config "/tips.txt", ENVIRON["FORTUNES"])
+        print "remark: " pick(dir "/remarks.txt", config "/remarks.txt")
+    }' 2>/dev/null
+})
+
+# --- system facts ------------------------------------------------------------
+
+sys_name='' os_rel='' host_name='' arch='' cpu_brand='' hw_model=''
+memsize='' realmem='' boot_line='' product_version='' product_build=''
+df_line='' now='' tip='' remark=''
 set -f
 IFS=$nl
-# shellcheck disable=SC2086
-set -- $picked
+for line in $report; do
+    value=${line#*: }
+    case $line in
+        kern.ostype:*) sys_name=$value ;;
+        kern.osrelease:*) os_rel=$value ;;
+        kern.hostname:*) host_name=${value%%.*} ;;
+        hw.machine:*) arch=$value ;;
+        machdep.cpu.brand_string:*) cpu_brand=$value ;;
+        hw.model:*) hw_model=$value ;;
+        hw.memsize:*) memsize=$value ;;
+        hw.realmem:*) realmem=$value ;;
+        kern.boottime:*) boot_line=$value ;;
+        kern.osproductversion:*) product_version=$value ;;
+        kern.osversion:*) product_build=$value ;;
+        df:*) df_line=$value ;;
+        now:*) now=$value ;;
+        tip:*) tip=$value ;;
+        remark:*) remark=$value ;;
+    esac
+done
 IFS=$default_ifs
 set +f
-now=${1:-} tip=${2#T} remark=${3#R}
+
+kernel=${sys_name:+$sys_name $os_rel ($arch)}
+os='' cpu='' mem_bytes=''
+case $sys_name in
+    Darwin)
+        os="macOS $product_version ($product_build)"
+        cpu=$cpu_brand
+        mem_bytes=$memsize
+        ;;
+    FreeBSD)
+        # Worth a line only when patching has moved userland past the kernel.
+        userland=$(freebsd-version -u 2>/dev/null)
+        [ "$userland" = "$os_rel" ] || os=${userland:+FreeBSD $userland userland}
+        # hw.model is the CPU name on x86; elsewhere it may name the board.
+        [ "$arch" != amd64 ] || cpu=$hw_model
+        mem_bytes=$realmem
+        ;;
+esac
 
 # --- derived values ----------------------------------------------------------
 
@@ -188,10 +198,9 @@ esac
 # Size and free space only. df's "used" column counts one volume or dataset,
 # while free space belongs to the whole APFS container or ZFS pool.
 disk=''
-df_out=$(df -k / 2>/dev/null)
 set -f
 # shellcheck disable=SC2086
-set -- ${df_out#*"$nl"}
+set -- $df_line
 set +f
 case ${2:-x}:${4:-x} in
     *[!0-9:]*|0:*) ;;

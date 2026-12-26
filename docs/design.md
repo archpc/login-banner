@@ -6,8 +6,8 @@
 ~/.zshrc or ~/.shrc  ->  hook.sh        should this shell show a banner?
                              login-banner
                                sysctl   OS, kernel, host, CPU, memory, boot time
-                               awk      clock, random tip and remark
                                df       disk size and free space
+                               awk      clock, random tip and remark
                                stty     terminal width, if COLUMNS is unset
                                freebsd-version   FreeBSD only
 ```
@@ -23,6 +23,13 @@ justify compiling on every host or shipping binaries for two platforms.
 **One `sysctl`, one `awk`.** Process launches were the cost. The first version
 made 26, including three calls to `sw_vers` at about 5 ms each. Asking `sysctl`
 for both platforms' names at once works because unknown names are skipped.
+
+**Queries overlap.** `sysctl` writes into a pipe while the next stage runs `df`
+and then `awk`, so the wait is for the slower query, not both. They do not share
+an output stream, so their lines cannot interleave.
+
+**The hook passes `COLUMNS`.** The calling shell usually knows the width, which
+saves running `stty`.
 
 **`dash` when present.** macOS `/bin/sh` is a stub that starts `bash`. `dash`
 saved 3 to 4 ms. The script remains plain `sh`, which FreeBSD runs directly.
