@@ -48,3 +48,23 @@ jls lists running jails.
 acpiconf -i 0 reports battery health on laptops.
 whereis sh locates a command's binary, manual page and source.
 apropos zfs searches manual page descriptions.
+primes 1 100 lists the primes below one hundred.
+factor 2026 prints prime factors.
+number 1984 spells out a number in English.
+morse sos translates text into Morse code.
+random -f /etc/shells shuffles the lines of a file.
+cal 9 1752 shows the month that lost eleven days.
+less /usr/share/misc/flowers explains what each flower is meant to say.
+less /usr/share/misc/bsd-family-tree traces where this system came from.
+lsvfs lists the filesystem types the kernel currently supports.
+cpuset -g shows which CPUs the current process may use.
+procstat -k $$ shows the kernel threads of a process.
+sockstat -P tcp limits the socket list to one protocol.
+getent services ssh looks up a port by service name.
+ministat compares two sets of measurements and says if they differ.
+lockf -t 0 /tmp/job.lock command refuses to run a second copy at once.
+lam file1 file2 joins files side by side.
+rs -T transposes rows and columns of text.
+tail -r prints a file's lines in reverse order.
+jot -r 1 1 6 rolls a die.
+banner -w 40 hello prints large letters sideways, as if for a line printer.

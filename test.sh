@@ -23,7 +23,8 @@ lacks() { case $2 in *"$3"*) fail "$1" ;; esac; }
 data=$work/data
 config=$work/config/login-banner
 mkdir -p "$work/stub" "$data/tips" "$config"
-sed "s|^PATH=/|PATH=$work/stub:/|" "$repo/login-banner" > "$data/login-banner"
+sed -e "s|^PATH=/|PATH=$work/stub:/|" -e "s|^fortunes=.*|fortunes=$data/fortunes|" \
+    "$repo/login-banner" > "$data/login-banner"
 
 cat > "$work/stub/sysctl" <<'STUB'
 #!/bin/sh
@@ -154,6 +155,22 @@ printf 't2\n' > "$config/tips.txt"
 printf 'r2\nr3\n' > "$config/remarks.txt"
 equals "personal lines add to built-in ones, and vary independently" \
     "t1-r1 t1-r2 t1-r3 t2-r1 t2-r2 t2-r3 " "$(pairs)"
+
+printf 'fortune\nprose.\n\t\t-- Someone\n%%\nRun this:\n\n\tcommand\n%%\nlast\n' > "$data/fortunes"
+printf '%%\n%0241d\n' 0 >> "$data/fortunes"
+: > "$config/tips.txt"
+printf 'r1\n' > "$data/remarks.txt"
+: > "$config/remarks.txt"
+runs=0
+while [ $runs -lt 60 ]; do
+    banner darwin | grep '^Tip:'
+    runs=$((runs + 1))
+done | sort -u > "$work/fortune-tips"
+equals "fortune entries: prose joined, unsigned; examples and essays skipped" \
+"Tip:       fortune prose.
+Tip:       last
+Tip:       t1" "$(cat "$work/fortune-tips")"
+rm "$data/fortunes"
 
 printf ' [mine]\n' > "$config/art.txt"
 out=$(banner darwin)

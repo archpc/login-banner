@@ -36,6 +36,8 @@ The banner appears once, in an interactive shell on a terminal. It stays out of
 `tmux` panes, nested shells, agent sessions (`AI_AGENT`), CI, `scp` and
 `ssh host command`. In zsh the shell must also be a login shell.
 
+On FreeBSD, tips also come from the system's `freebsd-tips` fortune file.
+
 ## Make it yours
 
 Nothing needs configuring. To personalise a machine, put any of these plain

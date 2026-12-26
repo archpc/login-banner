@@ -47,7 +47,10 @@ files, not a configuration format.
 **Personal lines add, personal art replaces.** More remarks make the rotation
 richer; two pictures would not. A line present in both places is counted once.
 
-**Tips by OS.** Tips describe an operating system.
+**Tips by OS.** Tips describe an operating system. FreeBSD also ships its own
+login tips. They are read in place, so they follow the installed release and
+cost no extra process, only about 1 ms of parsing. Regexes are kept off that
+parser's per-line path because FreeBSD `awk` runs them slowly.
 
 **Random picks come from `awk`.** It is seeded with the time plus process ID.
 The earlier `(time + pid) % count` used one index for both files, which tied

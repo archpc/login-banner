@@ -275,3 +275,43 @@ Rosetta translates supported Intel Mac user-space binaries; it does not turn an 
 sysctl -in sysctl.proc_translated reports Rosetta translation status when the key is available.
 arch -arm64 command requests native arm64 execution for a compatible executable.
 arch -x86_64 command requests Intel execution for a compatible executable when Rosetta is available.
+cal 9 1752 shows the month that lost eleven days.
+ncal -e prints the date of Easter for the current year.
+ncal -o prints the date of Orthodox Easter.
+units "1 furlong" feet converts between units you should not be using.
+banner -w 40 hello prints large letters sideways, as if for a line printer.
+jot -r 1 1 6 rolls a die.
+jot -s "" -c 26 A prints the alphabet.
+less /usr/share/misc/flowers explains what each flower is meant to say.
+less /usr/share/misc/ascii is an ASCII table that works offline.
+grep -i '^q[^u]' /usr/share/dict/web2 finds words with a q and no u after it.
+look xylo lists dictionary words starting with a prefix.
+sort -R /usr/share/dict/propernames | head -1 suggests a name for the next host.
+man 7 hier explains what each system directory is for.
+say -v Zarvox 'I am a computer' uses a voice from another era.
+say -v Cellos 'la la la la la' sings, after a fashion.
+say -v 'Bad News' 'the build failed' sets the appropriate mood.
+say -o speech.aiff 'hello' saves speech to a file instead of playing it.
+afplay /System/Library/Sounds/Submarine.aiff makes a long command announce itself.
+open /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources shows the system's icon collection.
+In that collection, public.generic-pc.icns is Apple's opinion of other computers.
+echo hello | rev reverses each line.
+yes | command answers y to every question, which is rarely wise.
+echo '2^100' | bc computes with as many digits as needed.
+printf '%x\n' 255 converts decimal to hexadecimal.
+uuidgen prints a new random UUID.
+openssl rand -hex 16 prints random bytes as hexadecimal.
+zsh ships zmv for bulk renaming: autoload -Uz zmv, then zmv -n to preview.
+zsh ships a calculator: autoload -Uz zcalc, then zcalc.
+In zsh, !$ is the last argument of the previous command.
+In zsh, ^old^new reruns the previous command with a substitution.
+In zsh, **/*.txt matches files at any depth without find.
+In zsh, *(.om[1]) is the most recently modified regular file.
+In zsh, =command expands to the full path of a command.
+In zsh, Control-R searches command history backwards.
+In zsh, cd - returns to the previous directory.
+pbpaste | sort | pbcopy sorts the clipboard in place.
+mdfind -count 'kMDItemKind == Application' counts indexed applications.
+log stats summarizes what is filling the unified log.
+leave +0015 reminds you to leave in fifteen minutes.
+lockf -t 0 /tmp/job.lock command refuses to run a second copy at once.

@@ -20,6 +20,8 @@ case $0 in
     *) home=. ;;
 esac
 config=${XDG_CONFIG_HOME:-${HOME:-}/.config}/login-banner
+# FreeBSD's own login tips, in the base system. Absent elsewhere.
+fortunes=/usr/share/games/fortune/freebsd-tips
 
 nl='
 '
@@ -76,23 +78,52 @@ esac
 # --- clock and text ----------------------------------------------------------
 
 # One awk reads the clock and picks a tip and a remark at random, from the
-# built-in and personal files together, counting a repeated line once. In POSIX
-# awk, a second srand() returns the previous seed, which the first one set to
-# the epoch time.
-picked=$(OS=$sys_name DIR=$home CONFIG=$config awk -v pid="$$" '
-    function load(path,    line) {
-        while ((getline line < path) > 0)
-            if (line != "" && !(line in seen)) {
-                seen[line] = 1
-                lines[++n] = line
-            }
+# built-in and personal files together, counting a repeated line once. Tips also
+# come from the fortune file, whose entries are separated by "%" lines: those
+# with indented command examples or over 240 characters are skipped, and signatures are dropped. In POSIX awk, a second srand() returns the
+# previous seed, which the first one set to the epoch time.
+picked=$(OS=$sys_name DIR=$home CONFIG=$config FORTUNES=$fortunes awk -v pid="$$" '
+    function add(line) {
+        if (line != "" && !(line in seen)) {
+            seen[line] = 1
+            lines[++n] = line
+        }
     }
-    function pick(built_in, personal) {
+    function load(path,    line) {
+        while ((getline line < path) > 0) add(line)
+    }
+    # Long entries would swamp the banner.
+    function keep(text, code) {
+        if (!code && length(text) <= 240) add(text)
+    }
+    # Character tests, because a regex on every line is slow in FreeBSD awk.
+    function load_fortunes(path,    line, first, text, code) {
+        while ((getline line < path) > 0) {
+            first = substr(line, 1, 1)
+            if (line == "%") {
+                keep(text, code)
+                text = ""
+                code = 0
+            } else if (first == " " || first == "\t") {
+                if (!index(line, "-- ")) code = 1 # not a signature
+            } else if (line != "" && substr(line, 1, 3) != "-- ") {
+                text = text (text == "" ? "" : " ") line
+            }
+        }
+        keep(text, code)
+    }
+    function pick(built_in, personal, extra) {
         n = 0
         split("", seen)
         load(built_in)
         load(personal)
-        return n ? lines[int(rand() * n) + 1] : ""
+        if (extra != "") load_fortunes(extra)
+        if (!n) return ""
+        chosen = lines[int(rand() * n) + 1]
+        # Tidy only the winner; see above about regex speed.
+        gsub(/[ \t][ \t]+/, " ", chosen)
+        sub(/[ \t]$/, "", chosen)
+        return chosen
     }
     BEGIN {
         srand(); now = srand()
@@ -100,7 +131,7 @@ picked=$(OS=$sys_name DIR=$home CONFIG=$config awk -v pid="$$" '
         dir = ENVIRON["DIR"]
         config = ENVIRON["CONFIG"]
         print now
-        print "T" pick(dir "/tips/" tolower(ENVIRON["OS"]) ".txt", config "/tips.txt")
+        print "T" pick(dir "/tips/" tolower(ENVIRON["OS"]) ".txt", config "/tips.txt", ENVIRON["FORTUNES"])
         print "R" pick(dir "/remarks.txt", config "/remarks.txt")
     }' 2>/dev/null)
 set -f
