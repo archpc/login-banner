@@ -1,0 +1,12 @@
+freebsd-version -kru compares kernel and userland versions.
+service -e lists enabled services.
+sockstat -l lists listening sockets.
+systat -vmstat displays live system activity.
+zpool status reports ZFS pool health.
+zfs list -o space reviews dataset space usage.
+df -h / checks root filesystem capacity.
+last -y -n 10 reviews recent login sessions.
+man hier reviews the FreeBSD filesystem layout.
+pkg audit -F checks installed packages for known vulnerabilities.
+top -m io -o total lists processes by I/O activity.
+swapinfo -h reports swap usage.

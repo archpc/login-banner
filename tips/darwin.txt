@@ -1,0 +1,277 @@
+sw_vers reports the macOS product version and build.
+sysctl -n machdep.cpu.brand_string identifies the CPU without System Information.
+diskutil apfs list inspects APFS containers and volumes.
+top -o cpu sorts processes by CPU usage.
+vm_stat displays virtual memory statistics, including the page size.
+log show --last 1h queries the unified log for the last hour.
+caffeinate -i command prevents idle system sleep while command runs.
+system_profiler SPHardwareDataType prints a hardware summary.
+plutil -p file.plist displays a property list in a readable form.
+diskutil list lists disks and their partitions or containers.
+launchctl list lists jobs visible in the current launchd context.
+defaults read inspects preferences accessible to the current user.
+uname -r reports the Darwin kernel release, not the macOS product version.
+sysctl -n hw.model reports the Mac hardware model identifier.
+sysctl -n hw.memsize reports physical memory in bytes.
+sysctl -n hw.physicalcpu reports the number of physical CPU cores available.
+sysctl hw.perflevel0 displays available information for the first CPU performance level on supported Macs.
+sysctl -n hw.pagesize reports the system memory page size in bytes.
+sysctl kern.boottime reports the kernel boot timestamp.
+sysctl kern.osversion reports the operating system build identifier.
+sysctl vm.swapusage reports swap allocation and usage.
+vm_stat 1 prints virtual memory statistics at one-second intervals.
+memory_pressure without options reports system memory pressure.
+getconf PAGESIZE reports the memory page size through the POSIX interface.
+getconf ARG_MAX reports the system limit on argument and environment data for exec.
+scutil --get ComputerName reports the configured human-readable computer name.
+scutil --get LocalHostName reports the configured Bonjour hostname.
+scutil --get HostName reports the explicitly configured hostname, if set.
+system_profiler -listDataTypes lists the available System Information report types.
+system_profiler SPSoftwareDataType summarizes the operating system and boot environment.
+system_profiler SPDisplaysDataType reports GPUs and attached displays.
+system_profiler SPUSBHostDataType inventories USB devices.
+system_profiler SPThunderboltDataType inventories supported Thunderbolt devices.
+system_profiler SPStorageDataType summarizes storage volumes.
+system_profiler SPNVMeDataType reports detected NVMe storage devices.
+system_profiler SPPowerDataType reports battery and power information where available.
+system_profiler SPAudioDataType inventories audio devices.
+system_profiler SPBluetoothDataType reports Bluetooth hardware and devices.
+system_profiler SPNetworkDataType summarizes network interfaces and configuration.
+system_profiler -json SPHardwareDataType emits a machine-readable hardware report.
+ioreg -l lists I/O Registry objects and their properties.
+ioreg -r -c AppleSmartBattery displays battery registry properties on supported laptops.
+last lists recorded login and reboot history.
+stat -f '%Su %Sg' file reports a file's owner and group.
+stat -f '%z' file reports a file's logical size in bytes.
+stat -f '%Sp' file reports a file's symbolic permissions.
+stat -f '%Sm' file reports its modification time in a readable format.
+ls -le displays access control lists alongside file listings.
+ls -lO displays BSD file flags alongside file listings.
+ls -l@ displays extended attribute names and sizes.
+ls -i displays filesystem inode numbers.
+xattr -l file displays a file's extended attributes.
+xattr -p com.apple.quarantine file reads quarantine metadata when present.
+du -h -d 1 directory summarizes disk usage one directory level deep.
+diskutil info / reports details about the mounted system volume.
+diskutil info disk0 reports details for the specified disk identifier.
+diskutil apfs listSnapshots / lists APFS snapshots associated with the root volume.
+diskutil apfs listVolumeGroups lists APFS volume groups.
+APFS volumes within one container share free space; their capacities are not independent disk capacities.
+The macOS system volume and writable Data volume are distinct volumes presented through a unified filesystem layout.
+APFS clones can share storage blocks until their contents diverge.
+Disk Utility's View menu can show physical devices and containers rather than only volumes.
+tmutil listlocalsnapshots / lists local Time Machine snapshots for the specified volume.
+tmutil destinationinfo reports configured Time Machine destinations.
+tmutil status reports the current Time Machine backup state.
+hdiutil info lists currently attached disk images.
+hdiutil imageinfo image.dmg reports properties of a disk image.
+hdiutil verify image.dmg checks the disk image's stored checksum when available.
+shasum -a 256 file computes a SHA-256 digest.
+cksum file computes a POSIX CRC checksum and byte count.
+find . -type l lists symbolic links below the current directory.
+readlink link displays the target recorded in a symbolic link.
+realpath file resolves a path to its canonical absolute form on supported macOS releases.
+mdfind -name report.pdf searches indexed filenames through Spotlight.
+mdfind -onlyin ~/Documents invoice searches Spotlight within Documents.
+mdls -name kMDItemContentType file reports the indexed content type.
+mdls -name kMDItemCFBundleIdentifier App.app reports the indexed bundle identifier when present.
+mdutil -s / reports Spotlight indexing status for the specified volume.
+qlmanage -p file requests a Quick Look preview from the command line in a GUI session.
+open -R file reveals a file in Finder.
+open -g file requests opening a file without bringing its application to the foreground.
+open -W file waits until the opened application exits, not merely until its document closes.
+pbcopy reads standard input into the macOS clipboard.
+pbpaste writes the macOS clipboard's text representation to standard output.
+say -v '?' lists available text-to-speech voices.
+afinfo audio.wav reports audio format, duration, and other file metadata.
+sips -g pixelWidth -g pixelHeight image.png reports image dimensions.
+sips -g format image.png reports an image's format.
+sips -g profile image.png reports an embedded color profile when present.
+sips -Z 1024 image.png --out resized.png creates a resized image with its longest dimension limited to 1024 pixels.
+sips -s format jpeg image.png --out image.jpg converts an image to JPEG.
+textutil -info document.rtf reports document information.
+textutil -convert txt -stdout document.rtf extracts plain text to standard output.
+textutil -convert html notes.rtf -output notes.html converts RTF to HTML.
+screencapture -i screenshot.png starts interactive screenshot selection in a GUI session.
+screencapture -x screenshot.png captures the screen silently, subject to screen recording permissions.
+plutil -lint file.plist validates property list syntax.
+plutil -convert xml1 -o - file.plist writes the XML representation to standard output.
+plutil -extract CFBundleIdentifier raw -o - App.app/Contents/Info.plist reads an application's bundle identifier.
+plutil -extract CFBundleVersion raw -o - App.app/Contents/Info.plist reads an application's internal build version.
+/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' App.app/Contents/Info.plist reads a bundle identifier.
+defaults domains lists known preference domains for the current user.
+defaults read com.apple.finder reads stored Finder preferences.
+defaults read -g reads preferences in the global domain.
+An absent defaults key can mean an application is using its built-in default rather than an explicitly stored value.
+launchctl print gui/$(id -u) inspects the current graphical login's launchd domain when available.
+launchctl print user/$(id -u) inspects the current user's launchd domain.
+launchctl print-disabled gui/$(id -u) lists explicit disabled-state overrides in the GUI domain.
+launchctl print system displays information about the system launchd domain, subject to permissions.
+launchctl blame gui/$(id -u)/LABEL may explain why a currently running GUI service was launched.
+Per-user LaunchAgents commonly reside in ~/Library/LaunchAgents.
+System-wide third-party LaunchDaemons commonly reside in /Library/LaunchDaemons.
+launchd can start jobs on demand; an installed service need not have a continuously running process.
+ps -axo pid,ppid,%cpu,%mem,comm lists processes with parent IDs and resource usage.
+ps -p PID -o pid,ppid,etime,command displays a process's parent, elapsed time, and command.
+pgrep -x name finds processes whose names match exactly.
+pgrep -fl pattern finds matching command lines and displays process IDs and names.
+top -l 1 -n 0 prints a one-shot system summary without process rows.
+top -o mem sorts processes by memory usage.
+/usr/bin/time -l command reports elapsed time and resource usage for a command.
+sample PID 5 samples a process's stacks for five seconds, subject to inspection permissions.
+vmmap PID displays a process's virtual memory mappings, subject to inspection permissions.
+vmmap -summary PID summarizes a process's virtual memory regions.
+footprint PID reports memory footprint for a process, subject to permissions.
+lsof -p PID lists open files and other descriptors for a process you can inspect.
+lsof -a -p PID -d cwd reports a process's current working directory.
+iostat -w 1 reports recurring CPU and disk activity statistics.
+fs_usage can trace filesystem-related system calls and generally requires elevated privileges.
+powermetrics can sample power and CPU activity on supported hardware and requires elevated privileges.
+Activity Monitor's Memory Pressure graph is often more informative than the amount of unused RAM.
+On Apple silicon, CPU and GPU workloads draw from the same unified memory pool.
+pmset -g batt reports battery charge and current power source information.
+pmset -g assertions shows power assertions that may prevent sleep.
+pmset -g sched lists scheduled wake and other power events.
+pmset -g custom displays power management settings for available power sources.
+pmset -g therm displays available thermal condition information.
+pmset -g log displays recorded power management events.
+caffeinate -s keeps an AC-powered system awake.
+caffeinate -i -t 300 prevents idle system sleep for five minutes.
+caffeinate -d -t 60 prevents display idle sleep for one minute.
+caffeinate -w PID holds its default assertion until the specified process exits.
+log show --last 10m --predicate 'process == "Finder"' filters recent unified logs to Finder.
+log stream --predicate 'process == "Finder"' streams matching unified log entries.
+log show --last 15m --info includes informational entries that were retained.
+Unified logging may redact private values; a missing value is not necessarily a missing event.
+User diagnostic reports are commonly stored in ~/Library/Logs/DiagnosticReports.
+scutil --dns displays the effective DNS resolver configuration, including scoped resolvers.
+scutil --proxy displays configured system proxy settings.
+scutil --nwi summarizes active network reachability information.
+ifconfig -a lists network interfaces and their configured addresses.
+route -n get default displays the IPv4 default route when configured.
+netstat -rn displays the kernel routing tables without resolving names.
+netstat -ib lists network interfaces with cumulative byte counters.
+networksetup -listallhardwareports maps hardware port names to BSD interface names.
+networksetup -listallnetworkservices lists configured network services.
+networksetup -getinfo Wi-Fi displays the configuration of a service named Wi-Fi.
+networksetup -getdnsservers Wi-Fi reports explicitly configured DNS servers for the Wi-Fi service.
+dscacheutil -q host -a name example.com queries host name resolution through macOS lookup services.
+dig example.com A queries DNS for IPv4 address records.
+dig -x 192.0.2.1 performs a reverse DNS lookup for the supplied example address.
+dns-sd -B _ssh._tcp local. browses advertised SSH services through Bonjour until interrupted.
+dns-sd -B _services._dns-sd._udp local. browses advertised Bonjour service types until interrupted.
+lsof -nP -iTCP -sTCP:LISTEN lists visible listening TCP sockets without name resolution.
+lsof -nP -iUDP lists visible UDP sockets without name resolution.
+nettop displays network activity by process in an interactive terminal.
+networkQuality measures internet capacity and responsiveness using active network traffic.
+arp -an displays cached IPv4 neighbor mappings without resolving names.
+ndp -an displays IPv6 neighbor cache entries without resolving names.
+ipconfig getifaddr en0 reports an IPv4 address for en0 when available; interface assignments vary by Mac.
+ipconfig getpacket en0 displays the accepted DHCP packet for en0 when applicable.
+wdutil info reports available Wi-Fi diagnostics and may require elevated privileges.
+Wireless Diagnostics is available from the Wi-Fi menu when holding Option on supported macOS versions.
+softwareupdate --list checks for available macOS software updates without installing them.
+softwareupdate --history reports recorded software update history.
+softwareupdate --list-full-installers lists full macOS installers available to this Mac.
+pkgutil --pkgs lists registered installer package receipts.
+pkgutil --pkg-info PACKAGE_ID displays information from a package receipt.
+pkgutil --files PACKAGE_ID lists paths recorded by an installer package receipt.
+pkgutil --check-signature installer.pkg displays installer package signature information.
+codesign -dv --verbose=4 App.app displays code signing metadata, normally on standard error.
+codesign -d --entitlements - --xml App.app displays embedded entitlements as XML.
+codesign --verify --strict --verbose=2 App.app checks an application's code signature.
+spctl --status reports whether Gatekeeper assessments are enabled on supported releases.
+csrutil status reports System Integrity Protection status.
+fdesetup status reports FileVault status, subject to permissions.
+systemextensionsctl list lists registered system extensions.
+kmutil showloaded lists loaded kernel components, subject to permissions.
+security list-keychains displays the current keychain search list, not stored passwords.
+otool -L binary displays linked shared libraries recorded in a Mach-O file.
+otool -l binary displays Mach-O load commands.
+otool -hv binary displays Mach-O header fields in readable form.
+lipo -archs binary lists architectures contained in a Mach-O file.
+nm -gU binary lists defined external symbols when available.
+strings binary extracts printable character sequences, not necessarily meaningful program data.
+dwarfdump --uuid binary reports Mach-O UUIDs for matching binaries to debug symbols.
+xcode-select -p reports the active developer directory.
+xcrun --show-sdk-path reports the active macOS SDK path when developer tools are configured.
+xcrun --show-sdk-version reports the selected macOS SDK version.
+xcrun --find clang resolves clang through the active developer toolchain.
+clang --version identifies the selected compiler build and target.
+clang -print-resource-dir reports the compiler's built-in resource directory.
+clang -### -c source.c displays planned compiler subprocess invocations without executing them.
+xcodebuild -version reports the installed active Xcode version when full Xcode is selected.
+xcodebuild -showsdks lists SDKs available through the active Xcode installation.
+man -k keyword searches indexed manual page descriptions.
+man -w command reports the path to a matching manual page.
+whatis command displays the indexed one-line manual description when available.
+command -v name reports how the shell would resolve a command name.
+type -a name in zsh lists known resolutions of a command name.
+print -l $path in zsh displays one command search directory per line.
+fc -l -10 in zsh lists recent history entries.
+setopt in zsh lists enabled nondefault shell options.
+printenv PATH prints the exported command search path.
+locale displays the current locale settings.
+locale -a lists available locales.
+LC_ALL=C sort file uses byte-oriented C locale collation.
+BSD sed -i requires a backup suffix argument; an empty suffix is not portable to every sed implementation.
+BSD date -r SECONDS formats a Unix timestamp; GNU date uses different syntax.
+date -u '+%Y-%m-%dT%H:%M:%SZ' prints a UTC timestamp.
+jot 10 generates the integers 1 through 10 using a traditional BSD utility.
+hexdump -C file displays bytes in hexadecimal with an ASCII column.
+od -An -tx1 file displays hexadecimal bytes without offsets.
+xxd file produces a hexadecimal dump when the utility is installed.
+base64 -i file encodes a file on macOS using Base64.
+uniq -c counts adjacent duplicate lines; sort first to count all identical lines together.
+comm -3 sorted1.txt sorted2.txt lists lines unique to either sorted input.
+paste -s -d ',' file joins lines into a comma-separated row.
+column -t formats whitespace-separated fields as an aligned table.
+printf '%s\n' "$value" is more predictable than echo for arbitrary shell text.
+find . -type f -print0 emits filenames separated by NUL bytes for safe downstream handling.
+find . -type f -exec file {} + batches filenames into file command invocations.
+find . -type f -mtime -1 lists files modified within roughly the last day.
+ditto source destination copies directory contents while supporting macOS metadata.
+/usr/bin/tar --no-mac-metadata suppresses macOS metadata records when creating an archive for other UNIX hosts.
+AppleDouble ._ files can carry macOS metadata on filesystems that do not store it natively.
+unzip -l archive.zip lists ZIP archive contents without extracting them.
+tar -tf archive.tar lists archive members without extracting them.
+gzip -l archive.gz displays available compressed and uncompressed size information.
+shortcuts list lists shortcuts available to the current user.
+shortcuts run 'Name' runs the named shortcut and may trigger its configured actions or permissions.
+osascript -e 'return 2 + 2' evaluates a simple AppleScript expression.
+osascript -l JavaScript -e '2 + 2' evaluates a JavaScript for Automation expression.
+Finder's Command-Shift-G opens Go to Folder for entering an exact path.
+Finder's Command-Shift-Period toggles visibility of hidden files.
+Finder's Command-Option-P toggles the path bar.
+Finder's Command-/ toggles the status bar.
+Finder's Command-Option-C copies the selected item's pathname.
+Finder's Command-Option-I opens the Inspector, which follows the current selection.
+Finder's Command-Option-V moves previously copied files to the current folder.
+Drag a file into Terminal to insert a shell-escaped path instead of typing it manually.
+Drag a document's title-bar proxy icon when available to reference the underlying file in another location.
+Adding Control to a screenshot keyboard shortcut copies the capture to the clipboard instead of saving a file.
+Hold Option while clicking the Apple menu to expose System Information on supported releases.
+Hold Option while using the Sound menu or Control Center to access additional audio choices where supported.
+In many Cocoa text fields, Control-A moves to the beginning of the line and Control-E moves to its end.
+In many Cocoa text fields, Control-K deletes from the cursor to the end of the line.
+In many text editors, Option-Left Arrow and Option-Right Arrow move by words.
+Keychain Access or the Passwords app can inspect supported stored credentials through their normal authentication interfaces.
+Disk Utility's First Aid checks filesystem structures; repairs can require downtime or recovery mode.
+On Apple silicon, holding the power button during startup opens startup options including macOS Recovery.
+On Apple silicon, selecting a startup disk and holding Shift exposes the Safe Mode startup option.
+System Settings > General > Login Items & Extensions displays supported background items and extensions.
+System Settings > Privacy & Security controls protected resource permissions on a per-application basis.
+A Finder alias and a POSIX symbolic link are different mechanisms for referring to another item.
+An application's Contents/Info.plist contains metadata such as its bundle identifier and version.
+An application's Contents/MacOS directory commonly contains its main executable.
+~/Library/Preferences contains many per-user preference files, but applications may also use other stores.
+~/Library/Application Support commonly contains durable per-user application data.
+~/Library/Caches commonly contains reconstructible application data, but deleting it can interrupt active work.
+~/Library/Containers commonly contains per-app sandbox data.
+/System/Library is primarily system-managed; /Library is used for machine-wide support files.
+The system temporary directory can be located using getconf DARWIN_USER_TEMP_DIR on macOS.
+getconf DARWIN_USER_CACHE_DIR reports the current user's Darwin cache directory.
+Rosetta translates supported Intel Mac user-space binaries; it does not turn an Apple silicon Mac into an Intel kernel.
+sysctl -in sysctl.proc_translated reports Rosetta translation status when the key is available.
+arch -arm64 command requests native arm64 execution for a compatible executable.
+arch -x86_64 command requests Intel execution for a compatible executable when Rosetta is available.

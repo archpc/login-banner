@@ -1,0 +1,246 @@
+#!/bin/sh
+# login-banner - a FreeBSD-inspired login banner for macOS and FreeBSD.
+#
+# POSIX sh and base-system tools only: no network, caches or temporary files.
+# Built-in content lives beside this script: art.txt, remarks.txt and tips/.
+# Personal content, all optional, lives in ~/.config/login-banner (or under
+# XDG_CONFIG_HOME): art.txt replaces the artwork; remarks.txt and tips.txt add
+# lines. Set LOGIN_BANNER_DISABLE to print nothing.
+
+[ -z "${LOGIN_BANNER_DISABLE:-}" ] || exit 0
+
+# Byte-wise string lengths, and base-system tools even if the user's PATH puts
+# other implementations of df or awk first.
+LC_ALL=C
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export LC_ALL PATH
+
+case $0 in
+    */*) home=${0%/*} ;;
+    *) home=. ;;
+esac
+config=${XDG_CONFIG_HOME:-${HOME:-}/.config}/login-banner
+
+nl='
+'
+default_ifs=$IFS
+
+# --- system facts ------------------------------------------------------------
+
+# One sysctl call serves both platforms: names a kernel does not know are
+# skipped, and parsing by name needs no per-OS command line.
+sys_name='' os_rel='' host_name='' arch='' cpu_brand='' hw_model=''
+memsize='' realmem='' boot_line='' product_version='' product_build=''
+sysctl_out=$(sysctl kern.ostype kern.osrelease kern.hostname hw.machine \
+    machdep.cpu.brand_string hw.model hw.memsize hw.realmem kern.boottime \
+    kern.osproductversion kern.osversion 2>/dev/null)
+set -f
+IFS=$nl
+for line in $sysctl_out; do
+    value=${line#*: }
+    case $line in
+        kern.ostype:*) sys_name=$value ;;
+        kern.osrelease:*) os_rel=$value ;;
+        kern.hostname:*) host_name=${value%%.*} ;;
+        hw.machine:*) arch=$value ;;
+        machdep.cpu.brand_string:*) cpu_brand=$value ;;
+        hw.model:*) hw_model=$value ;;
+        hw.memsize:*) memsize=$value ;;
+        hw.realmem:*) realmem=$value ;;
+        kern.boottime:*) boot_line=$value ;;
+        kern.osproductversion:*) product_version=$value ;;
+        kern.osversion:*) product_build=$value ;;
+    esac
+done
+IFS=$default_ifs
+set +f
+
+kernel=${sys_name:+$sys_name $os_rel ($arch)}
+os='' cpu='' mem_bytes='' docs='' security=''
+case $sys_name in
+    Darwin)
+        os="macOS $product_version ($product_build)"
+        cpu=$cpu_brand
+        mem_bytes=$memsize
+        docs=https://support.apple.com/guide/mac-help
+        security=https://support.apple.com/guide/security
+        ;;
+    FreeBSD)
+        # Worth a line only when patching has moved userland past the kernel.
+        userland=$(freebsd-version -u 2>/dev/null)
+        [ "$userland" = "$os_rel" ] || os=${userland:+FreeBSD $userland userland}
+        # hw.model is the CPU name on x86; elsewhere it may name the board.
+        [ "$arch" != amd64 ] || cpu=$hw_model
+        mem_bytes=$realmem
+        docs=https://docs.freebsd.org/en/books/handbook/
+        security=https://www.freebsd.org/security/advisories/
+        ;;
+esac
+
+# --- clock and text ----------------------------------------------------------
+
+# One awk reads the clock and picks a tip and a remark at random, from the
+# built-in and personal files together, counting a repeated line once. In POSIX
+# awk, a second srand() returns the previous seed, which the first one set to
+# the epoch time.
+picked=$(OS=$sys_name DIR=$home CONFIG=$config awk -v pid="$$" '
+    function load(path,    line) {
+        while ((getline line < path) > 0)
+            if (line != "" && !(line in seen)) {
+                seen[line] = 1
+                lines[++n] = line
+            }
+    }
+    function pick(built_in, personal) {
+        n = 0
+        split("", seen)
+        load(built_in)
+        load(personal)
+        return n ? lines[int(rand() * n) + 1] : ""
+    }
+    BEGIN {
+        srand(); now = srand()
+        srand(now + pid)
+        dir = ENVIRON["DIR"]
+        config = ENVIRON["CONFIG"]
+        print now
+        print "T" pick(dir "/tips/" tolower(ENVIRON["OS"]) ".txt", config "/tips.txt")
+        print "R" pick(dir "/remarks.txt", config "/remarks.txt")
+    }' 2>/dev/null)
+set -f
+IFS=$nl
+# shellcheck disable=SC2086
+set -- $picked
+IFS=$default_ifs
+set +f
+now=${1:-} tip=${2#T} remark=${3#R}
+
+# --- derived values ----------------------------------------------------------
+
+# format_kib KIB: set size to KIB in the largest fitting unit, to one decimal
+# place, omitting ".0".
+format_kib() {
+    if [ "$1" -ge 1073741824 ]; then unit=TiB divisor=1073741824
+    elif [ "$1" -ge 1048576 ]; then unit=GiB divisor=1048576
+    else unit=MiB divisor=1024
+    fi
+    tenths=$((($1 * 10 + divisor / 2) / divisor))
+    size=$((tenths / 10))
+    [ $((tenths % 10)) -eq 0 ] || size=$size.$((tenths % 10))
+    size="$size $unit"
+}
+
+memory=''
+case $mem_bytes in
+    ''|*[!0-9]*) ;;
+    *) format_kib $((mem_bytes / 1024)); memory=$size ;;
+esac
+
+# add_uptime NUMBER WORD: append "NUMBER WORD(s)" to uptime unless zero.
+add_uptime() {
+    [ "$1" -ne 0 ] || return 0
+    plural=s
+    [ "$1" -ne 1 ] || plural=
+    uptime=${uptime:+$uptime, }"$1 $2$plural"
+}
+
+uptime=''
+case $boot_line in
+    '{ sec = '*)
+        boot=${boot_line#'{ sec = '}
+        elapsed=$((${now:-0} - ${boot%%,*}))
+        if [ "$elapsed" -ge 0 ]; then
+            add_uptime $((elapsed / 86400)) day
+            add_uptime $((elapsed % 86400 / 3600)) hour
+            add_uptime $((elapsed % 3600 / 60)) minute
+            uptime=${uptime:-less than a minute}
+        fi
+        ;;
+esac
+
+# Size and free space only. df's "used" column counts one volume or dataset,
+# while free space belongs to the whole APFS container or ZFS pool.
+disk=''
+df_out=$(df -k / 2>/dev/null)
+set -f
+# shellcheck disable=SC2086
+set -- ${df_out#*"$nl"}
+set +f
+case ${2:-x}:${4:-x} in
+    *[!0-9:]*|0:*) ;;
+    *)
+        percent=$(((($2 - $4) * 100 + $2 / 2) / $2))
+        format_kib "$4"; free=$size
+        format_kib "$2"
+        disk="$free free of $size ($percent% used)"
+        ;;
+esac
+
+# --- output ------------------------------------------------------------------
+
+# Width: COLUMNS if set, else the terminal if writing to one, else 80.
+columns=${COLUMNS:-}
+if [ -z "$columns" ] && [ -t 1 ]; then
+    columns=$(stty size 2>/dev/null)
+    columns=${columns##* }
+fi
+case $columns in
+    ''|0*|*[!0-9]*|?????*) columns=80 ;;
+esac
+# Values start in column 12; keep at least 9 columns for them.
+value_width=$((columns > 20 ? columns - 11 : 9))
+
+# field LABEL VALUE: print VALUE wrapped at spaces beside LABEL, or nothing if
+# VALUE is empty. A word wider than the column, such as a URL, stays unbroken.
+field() {
+    [ -n "$2" ] || return 0
+    label=$1 line=''
+    if [ "${#2}" -le "$value_width" ]; then
+        line=$2
+    else
+        set -f
+        for word in $2; do
+            if [ -z "$line" ]; then
+                line=$word
+            elif [ $((${#line} + 1 + ${#word})) -le "$value_width" ]; then
+                line="$line $word"
+            else
+                printf '%-10s %s\n' "$label" "$line"
+                label='' line=$word
+            fi
+        done
+        set +f
+    fi
+    printf '%-10s %s\n' "$label" "$line"
+}
+
+printf 'Welcome to %s.\n' "${host_name:-this machine}"
+
+# Artwork is shown only when the terminal is wide enough for all of it. An
+# empty personal art.txt turns it off.
+art_file=$config/art.txt
+[ -r "$art_file" ] || art_file=$home/art.txt
+if [ -r "$art_file" ]; then
+    art='' art_width=0
+    while IFS= read -r line || [ -n "$line" ]; do
+        [ "${#line}" -le "$art_width" ] || art_width=${#line}
+        art=$art$line$nl
+    done < "$art_file"
+    [ "$columns" -le "$art_width" ] || printf '%s' "$art"
+fi
+
+echo
+field 'OS:' "$os"
+field 'Kernel:' "$kernel"
+field 'CPU:' "$cpu"
+field 'Memory:' "$memory"
+field 'Disk:' "$disk"
+field 'Uptime:' "$uptime"
+echo
+if [ -n "$docs" ]; then
+    field 'Docs:' "$docs"
+    field 'Security:' "$security"
+    echo
+fi
+field 'Tip:' "$tip"
+field 'Remark:' "$remark"
